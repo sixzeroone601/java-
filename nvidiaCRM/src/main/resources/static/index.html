@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>英伟达 CRM - 客户管理</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2563eb;
+            margin-bottom: 20px;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-bar input {
+            width: 200px;
+            padding: 8px 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            outline: none;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+
+        button.danger {
+            background: #dc2626;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            width: 500px;
+        }
+
+        .modal-content h3 {
+            margin-bottom: 15px;
+            color: #2563eb;
+        }
+
+        .form-item {
+            margin-bottom: 12px;
+        }
+
+        .form-item label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .form-item input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+
+        .btns {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 15px;
+        }
+
+        .tip {
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <div class="header">英伟达 CRM - 客户管理</div>
+
+    <div class="search-bar">
+        <span class="tip">根据ID查询客户：</span>
+        <input type="number" id="searchId" placeholder="请输入客户ID">
+        <button onclick="searchById()">搜索</button>
+        <button onclick="loadCustomers()">重置列表</button>
+    </div>
+
+    <div class="toolbar">
+        <button onclick="openAddModal()">新增客户</button>
+        <button onclick="loadCustomers()">刷新列表</button>
+    </div>
+
+    <table id="customerTable">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>公司名称</th>
+            <th>联系人</th>
+            <th>电话</th>
+            <th>邮箱</th>
+            <th>地址</th>
+            <th>操作</th>
+        </tr>
+        </thead>
+        <tbody id="customerBody"></tbody>
+    </table>
+</div>
+
+<div class="modal" id="customerModal">
+    <div class="modal-content">
+        <h3 id="modalTitle">新增客户</h3>
+        <input type="hidden" id="editId">
+
+        <div class="form-item">
+            <label>公司名称</label>
+            <input type="text" id="customerName">
+        </div>
+        <div class="form-item">
+            <label>联系人</label>
+            <input type="text" id="contactPerson">
+        </div>
+        <div class="form-item">
+            <label>电话</label>
+            <input type="text" id="phone">
+        </div>
+        <div class="form-item">
+            <label>邮箱</label>
+            <input type="text" id="email">
+        </div>
+        <div class="form-item">
+            <label>地址</label>
+            <input type="text" id="address">
+        </div>
+
+        <div class="btns">
+            <button onclick="closeModal()">取消</button>
+            <button onclick="saveCustomer()">保存</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 加载所有客户
+    function loadCustomers() {
+        fetch("/customers")
+            .then(res => res.json())
+            .then(data => {
+                renderTable(data.data);
+            });
+    }
+
+    // 根据ID搜索单条数据
+    function searchById() {
+        let id = document.getElementById("searchId").value.trim();
+        if (!id) {
+            alert("请输入客户ID");
+            return;
+        }
+        fetch("/customer/" + id)
+            .then(res => res.json())
+            .then(data => {
+                renderTable([data.data]);
+            })
+            .catch(err => {
+                alert("未查询到该ID对应的客户数据");
+                loadCustomers();
+            });
+    }
+
+    // 统一渲染表格
+    function renderTable(list) {
+        let html = "";
+        list.forEach(item => {
+            html += `
+            <tr>
+                <td>${item.id}</td>
+                <td>${item.customerName}</td>
+                <td>${item.contactPerson}</td>
+                <td>${item.phone}</td>
+                <td>${item.email}</td>
+                <td>${item.address}</td>
+                <td>
+                    <button onclick="openEditModal(${item.id})">修改</button>
+                    <button class="danger" onclick="deleteCustomer(${item.id})">删除</button>
+                </td>
+            </tr>
+            `;
+        });
+        document.getElementById("customerBody").innerHTML = html;
+    }
+
+    // 打开新增
+    function openAddModal() {
+        document.getElementById("modalTitle").innerText = "新增客户";
+        document.getElementById("editId").value = "";
+        document.getElementById("customerName").value = "";
+        document.getElementById("contactPerson").value = "";
+        document.getElementById("phone").value = "";
+        document.getElementById("email").value = "";
+        document.getElementById("address").value = "";
+        document.getElementById("customerModal").style.display = "flex";
+    }
+
+    // 打开修改
+    function openEditModal(id) {
+        fetch("/customer/" + id)
+            .then(res => res.json())
+            .then(data => {
+                let item = data.data;
+                document.getElementById("modalTitle").innerText = "修改客户";
+                document.getElementById("editId").value = item.id;
+                document.getElementById("customerName").value = item.customerName;
+                document.getElementById("contactPerson").value = item.contactPerson;
+                document.getElementById("phone").value = item.phone;
+                document.getElementById("email").value = item.email;
+                document.getElementById("address").value = item.address;
+                document.getElementById("customerModal").style.display = "flex";
+            });
+    }
+
+    // 关闭弹窗
+    function closeModal() {
+        document.getElementById("customerModal").style.display = "none";
+    }
+
+    // 保存（新增/修改）【带前端验证】
+    function saveCustomer() {
+        let id = document.getElementById("editId").value;
+
+        let customerName = document.getElementById("customerName").value.trim();
+        let contactPerson = document.getElementById("contactPerson").value.trim();
+        let phone = document.getElementById("phone").value.trim();
+        let email = document.getElementById("email").value.trim();
+        let address = document.getElementById("address").value.trim();
+
+        // 前端验证
+        if (!customerName) {
+            alert("请输入公司名称！");
+            return;
+        }
+        if (!contactPerson) {
+            alert("请输入联系人！");
+            return;
+        }
+        if (!phone) {
+            alert("请输入手机号！");
+            return;
+        }
+        if (!/^1[3-9]\d{9}$/.test(phone)) {
+            alert("手机号格式不正确！");
+            return;
+        }
+        if (email && !/^.+@.+\..+$/.test(email)) {
+            alert("邮箱格式不正确！");
+            return;
+        }
+
+        let data = {
+            customerName: customerName,
+            contactPerson: contactPerson,
+            phone: phone,
+            email: email,
+            address: address
+        };
+
+        let url = "/customer";
+        let method = "POST";
+
+        if (id) {
+            url = "/customer/" + id;
+            method = "PUT";
+        }
+
+        fetch(url, {
+            method: method,
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(data)
+        }).then(() => {
+            closeModal();
+            loadCustomers();
+        });
+    }
+
+    // 删除
+    function deleteCustomer(id) {
+        if (confirm("确定删除？")) {
+            fetch("/customer/" + id, {method: "DELETE"})
+                .then(() => loadCustomers());
+        }
+    }
+
+    // 页面加载自动查询全部
+    window.onload = loadCustomers;
+</script>
+</body>
+</html>

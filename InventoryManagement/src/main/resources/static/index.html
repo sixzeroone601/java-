@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>库存管理系统 - 首页</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body { background: #f5f5f5; }
+        .sidebar {
+            position: fixed; left: 0; top: 0; width: 220px; height: 100vh;
+            background: #2c3e50; color: white; padding-top: 20px;
+        }
+        .sidebar a {
+            display: block; padding: 12px 20px; color: white; text-decoration: none;
+        }
+        .sidebar a:hover, .sidebar a.active { background: #34495e; }
+        .main { margin-left: 220px; padding: 20px; }
+        .stat-card {
+            background: white; border-radius: 8px; padding: 20px; margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .stat-value { font-size: 28px; font-weight: bold; }
+        .card { border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px; background: white; }
+        .card-header { background: white; font-weight: bold; padding: 15px 20px; border-bottom: 1px solid #eee; }
+        @media (max-width: 768px) { .sidebar { transform: translateX(-100%); } .main { margin-left: 0; } }
+    </style>
+</head>
+<body>
+<div class="sidebar">
+    <h4 class="text-center mb-4">库存管理系统</h4>
+    <a href="index.html" class="active"><i class="bi bi-speedometer2"></i> 首页</a>
+    <a href="purchase.html"><i class="bi bi-cart-plus"></i> 进货管理</a>
+    <a href="sales.html"><i class="bi bi-tag"></i> 销售管理</a>
+    <a href="stock.html"><i class="bi bi-box"></i> 库存管理</a>
+</div>
+
+<div class="main">
+    <div class="row">
+        <div class="col-md-3">
+            <div class="stat-card text-center">
+                <div class="stat-value text-primary" id="totalPurchase">¥0</div>
+                <div class="text-muted">总进货额</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card text-center">
+                <div class="stat-value text-success" id="totalSales">¥0</div>
+                <div class="text-muted">总销售额</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card text-center">
+                <div class="stat-value text-warning" id="totalProfit">¥0</div>
+                <div class="text-muted">总利润</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card text-center">
+                <div class="stat-value text-danger" id="stockValue">¥0</div>
+                <div class="text-muted">库存总值</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">最近进货记录</div>
+                <div class="card-body p-0">
+                    <table class="table table-sm mb-0">
+                        <thead class="table-light">
+                        <tr><th>商品</th><th>数量</th><th>总价</th><th>日期</th></tr>
+                        </thead>
+                        <tbody id="recentPurchases"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">库存预警（<20件）</div>
+                <div class="card-body" id="stockAlert">
+                    <p class="text-muted">加载中...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API = 'http://localhost:8080';
+
+    async function get(url) {
+        try {
+            const res = await fetch(API + url);
+            const json = await res.json();
+            if (json.code === "200 OK" || json.code === 200) {
+                return json.data || [];
+            }
+            return [];
+        } catch (error) {
+            console.error(error);
+            return [];
+        }
+    }
+
+    async function loadData() {
+        const purchases = await get('/purchases');
+        const sales = await get('/saleses');
+        const stocks = await get('/stocks');
+
+        const totalPurchase = purchases.reduce((s, p) => s + (p.purchaseNum || 0) * (p.purchasePrice || 0), 0);
+        const totalSales = sales.reduce((s, p) => s + (p.salesNum || 0) * (p.salesPrice || 0), 0);
+
+        document.getElementById('totalPurchase').innerHTML = '¥' + totalPurchase.toLocaleString();
+        document.getElementById('totalSales').innerHTML = '¥' + totalSales.toLocaleString();
+        document.getElementById('totalProfit').innerHTML = '¥' + (totalSales - totalPurchase).toLocaleString();
+        document.getElementById('stockValue').innerHTML = '¥' + stocks.reduce((s, p) => s + (p.stockNum || 0) * 100, 0).toLocaleString();
+
+        const recentHtml = purchases.slice(0, 5).map(p => `
+                <tr>
+                    <td>${p.productName || '-'}</td>
+                    <td>${p.purchaseNum || 0}</td>
+                    <td>¥${((p.purchaseNum || 0) * (p.purchasePrice || 0)).toFixed(2)}</td>
+                    <td>${p.purchaseDate ? new Date(p.purchaseDate).toLocaleDateString() : '-'}</td>
+                </tr>
+            `).join('');
+        document.getElementById('recentPurchases').innerHTML = recentHtml || '<tr><td colspan="4" class="text-center">暂无数据</td></tr>';
+
+        const lowStocks = stocks.filter(s => (s.stockNum || 0) < 20);
+        document.getElementById('stockAlert').innerHTML = lowStocks.length ?
+            lowStocks.map(s => `<div class="mb-2">⚠️ ${s.productName}: 仅剩 ${s.stockNum} 件</div>`).join('') :
+            '<div class="text-success">✓ 所有商品库存充足</div>';
+    }
+
+    loadData();
+</script>
+</body>
+</html>
