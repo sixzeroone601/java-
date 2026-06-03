@@ -1,0 +1,37 @@
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.carmanager.mappers.CarMapper">
+    <insert id="addVehicle">
+        insert into vehicle (brand, license, model, code, displacement, type, color, battery_type, user_id, create_time,
+                             update_time)
+        values (#{brand}, #{license}, #{model}, #{code}, #{displacement}, #{type}, #{color}, #{batteryType}, #{userId},
+                #{createTime}, #{updateTime});
+    </insert>
+
+    <select id="findAllCar" resultType="com.example.carmanager.pojo.vo.VehicleVos">
+        <bind name="brand" value="vehicleListQuery.brand"/>
+        <bind name="license" value="vehicleListQuery.license"/>
+        select id,
+        brand,
+        license,
+        model,
+        code,
+        displacement,
+        type,
+        color,
+        battery_type,
+        create_time
+        from vehicle
+        <where>
+            user_id=#{userId}
+            <if test="brand != null and brand != ''">
+                and brand like concat('%',#{brand},'%')
+            </if>
+            <if test="license !=null and license!=''">
+                and license like concat('%',#{license},'%')
+            </if>
+        </where>
+
+    </select>
+</mapper>

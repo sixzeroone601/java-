@@ -1,0 +1,17 @@
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.carmanager.mappers.UserMapper">
+
+    <select id="selectByUsername" resultType="int">
+        select count(*) from user where username = #{username}
+    </select>
+
+    <insert id="insertUser">
+        insert into user(username,password,email,phone,create_time,update_time) values(#{username},#{password},#{email},#{phone},#{createTime},#{updateTime})
+    </insert>
+
+    <select id="selectByUserInfo" resultType="com.example.carmanager.pojo.vo.UserVo">
+        select id,username from user where username = #{username} and password = #{password}
+    </select>
+</mapper>
