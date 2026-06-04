@@ -1,6 +1,4 @@
 server:
-  servlet:
-    context-path: /home
   port: 8080
 spring:
   datasource:
