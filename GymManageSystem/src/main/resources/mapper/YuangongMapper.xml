@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 命名空间必须对应你的 Mapper 接口全路径 -->
+<mapper namespace="com.example.gymmanagesystem.mapper.YuangongMapper">
+    <select id="getYuangongCount" resultType="Integer">
+        select count(*) from yuangong
+    </select>
+
+    <select id="getAllYuangong" resultType="com.example.gymmanagesystem.pojo.Yuangong">
+        select * from yuangong
+    </select>
+</mapper>
