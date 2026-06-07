@@ -8,5 +8,12 @@ import java.util.List;
 @Service
 public interface YuangongService {
     Integer getYuangongCount();
+
     List<Yuangong> getAllYuangong();
+
+    boolean addYuangong(Yuangong yuangong);
+
+    void deleteEmployeeById(Integer id);
+
+    void updateEmployeeById(Yuangong yuangong);
 }

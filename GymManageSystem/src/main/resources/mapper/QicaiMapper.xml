@@ -12,4 +12,22 @@
     <select id="getAllQicai" resultType="com.example.gymmanagesystem.pojo.Qicai">
         select * from qicai
     </select>
+
+    <insert id="addQicai" parameterType="com.example.gymmanagesystem.pojo.Qicai">
+        insert into qicai(name, location, status, remark)
+        values (#{name}, #{location}, #{status}, #{remark})
+    </insert>
+
+    <delete id="deleteQicaiById" parameterType="Integer">
+        delete from qicai where id = #{id}
+    </delete>
+
+    <update id="updateQicaiById" parameterType="com.example.gymmanagesystem.pojo.Qicai">
+        update qicai
+        set name=#{name},
+            location=#{location},
+            status=#{status},
+            remark=#{remark}
+        where id = #{id}
+    </update>
 </mapper>

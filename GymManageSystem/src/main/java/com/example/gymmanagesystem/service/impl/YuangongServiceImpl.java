@@ -21,4 +21,19 @@ public class YuangongServiceImpl implements YuangongService {
     public List<Yuangong> getAllYuangong() {
         return yuangongMapper.getAllYuangong();
     }
+
+    @Override
+    public boolean addYuangong(Yuangong yuangong) {
+        return yuangongMapper.addYuangong(yuangong);
+    }
+
+    @Override
+    public void deleteEmployeeById(Integer id) {
+        yuangongMapper.deleteEmployeeById(id);
+    }
+
+    @Override
+    public void updateEmployeeById(Yuangong yuangong) {
+        yuangongMapper.updateEmployeeById(yuangong);
+    }
 }

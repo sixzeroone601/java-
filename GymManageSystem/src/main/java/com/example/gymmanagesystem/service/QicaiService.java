@@ -7,7 +7,13 @@ import java.util.List;
 
 @Service
 public interface QicaiService {
-    //查询所有器材数量
     Integer getQicaiCount();
+
     List<Qicai> getAllQicai();
+
+    boolean addQicai(Qicai qicai);
+
+    void deleteQicaiById(Integer id);
+
+    void updateQicaiById(Qicai qicai);
 }

@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-//自动创建构造方法
 @AllArgsConstructor
 public class QicaiServiceImpl implements QicaiService {
     private final QicaiMapper qicaiMapper;
@@ -22,5 +21,20 @@ public class QicaiServiceImpl implements QicaiService {
     @Override
     public List<Qicai> getAllQicai() {
         return qicaiMapper.getAllQicai();
+    }
+
+    @Override
+    public boolean addQicai(Qicai qicai) {
+        return qicaiMapper.addQicai(qicai);
+    }
+
+    @Override
+    public void deleteQicaiById(Integer id) {
+        qicaiMapper.deleteQicaiById(id);
+    }
+
+    @Override
+    public void updateQicaiById(Qicai qicai) {
+        qicaiMapper.updateQicaiById(qicai);
     }
 }

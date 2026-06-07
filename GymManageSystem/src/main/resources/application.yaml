@@ -28,6 +28,6 @@ mybatis:
 # DeepSeek AI 配置
 deepseek:
   api:
-    key: "1234567890"
+    key: "sk-913513af45024bbaa01b40fb8a9cda01"
     url: "https://api.deepseek.com/v1/chat/completions"
     model: "deepseek-chat"

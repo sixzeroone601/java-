@@ -6,10 +6,34 @@
 <!-- 命名空间必须对应你的 Mapper 接口全路径 -->
 <mapper namespace="com.example.gymmanagesystem.mapper.YuangongMapper">
     <select id="getYuangongCount" resultType="Integer">
-        select count(*) from yuangong
+        select count(*)
+        from yuangong
     </select>
 
-    <select id="getAllYuangong" resultType="com.example.gymmanagesystem.pojo.Yuangong">
-        select * from yuangong
+    <select id="getAllYuangong" resultType="Yuangong">
+        select *
+        from yuangong
     </select>
+
+    <insert id="addYuangong" parameterType="Yuangong">
+        insert into yuangong(name, sex, year, zhiwu, ruzhitime, remark)
+        values (#{name}, #{sex}, #{year}, #{zhiwu}, #{ruzhitime}, #{remark})
+    </insert>
+
+    <delete id="deleteEmployeeById" parameterType="Integer">
+        delete
+        from yuangong
+        where id = #{id}
+    </delete>
+
+    <update id="updateEmployeeById" parameterType="Yuangong">
+        update yuangong
+        set name=#{name},
+            sex=#{sex},
+            year=#{year},
+            zhiwu=#{zhiwu},
+            ruzhitime=#{ruzhitime},
+            remark=#{remark}
+        where id = #{id}
+    </update>
 </mapper>

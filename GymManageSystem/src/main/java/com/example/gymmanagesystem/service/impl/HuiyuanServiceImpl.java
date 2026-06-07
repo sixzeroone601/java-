@@ -22,4 +22,24 @@ public class HuiyuanServiceImpl implements HuiyuanService {
     public List<Huiyuan> getAllHuiyuan() {
         return huiyuanMapper.getAllHuiyuan();
     }
+
+    @Override
+    public boolean addHuiyuan(Huiyuan huiyuan) {
+        return huiyuanMapper.addHuiyuan(huiyuan);
+    }
+
+    @Override
+    public void deleteHuiyuanById(Integer id) {
+        huiyuanMapper.deleteHuiyuanById(id);
+    }
+
+    @Override
+    public void updateHuiyuanById(Huiyuan huiyuan) {
+        huiyuanMapper.updateHuiyuanById(huiyuan);
+    }
+
+    @Override
+    public Huiyuan login(String cardno, String pass) {
+        return huiyuanMapper.login(cardno, pass);
+    }
 }
