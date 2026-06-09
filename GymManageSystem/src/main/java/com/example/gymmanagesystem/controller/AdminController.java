@@ -49,13 +49,6 @@ public class AdminController {
     //获取总和信息并存入session
     private void putAdminInSession(HttpSession session, Admin admin){
         session.setAttribute(SESSION_ADMIN, admin);
-        Integer memberTotal = huiyuanService.getHuiyuanCount();
-        Integer staffTotal = yuangongService.getYuangongCount();
-        Integer equipmentTotal = qicaiService.getQicaiCount();
-        Integer humanTotal = memberTotal + staffTotal ;
-        session.setAttribute("memberTotal", memberTotal);
-        session.setAttribute("staffTotal", staffTotal);
-        session.setAttribute("equipmentTotal", equipmentTotal);
-        session.setAttribute("humanTotal", humanTotal);
+        HuiyuanController.saveInfoInSession(session, huiyuanService, yuangongService, qicaiService);
     }
 }

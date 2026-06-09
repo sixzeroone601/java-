@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 命名空间必须对应你的 Mapper 接口全路径 -->
+<mapper namespace="com.example.gymmanagesystem.mapper.SubjectMapper">
+    <select id="getAllSubject" resultType="Subject">
+        select *
+        from subject
+    </select>
+
+    <insert id="addSubject" parameterType="Subject">
+        insert into subject(name, time, timelong, jiaolian, jiaolianid)
+        values (#{name}, #{time}, #{timelong}, #{jiaolian}, #{jiaolianid})
+    </insert>
+
+    <delete id="deleteSubject" parameterType="Integer">
+        delete
+        from subject
+        where id = #{id}
+    </delete>
+
+    <update id="updateSubject" parameterType="Subject">
+        update subject
+        set name = #{name},
+            time = #{time},
+            timelong = #{timelong},
+            jiaolian = #{jiaolian},
+            jiaolianid = #{jiaolianid}
+        where id = #{id}
+    </update>
+</mapper>

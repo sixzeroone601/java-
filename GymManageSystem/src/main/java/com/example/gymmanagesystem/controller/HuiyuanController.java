@@ -2,8 +2,11 @@ package com.example.gymmanagesystem.controller;
 
 import com.example.gymmanagesystem.pojo.Huiyuan;
 import com.example.gymmanagesystem.service.HuiyuanService;
+import com.example.gymmanagesystem.service.QicaiService;
+import com.example.gymmanagesystem.service.YuangongService;
 import com.example.gymmanagesystem.utils.DateUtil;
 import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,9 +19,16 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api")
 public class HuiyuanController {
+    private static final String SESSION_USER = "user";
     @Resource
     private HuiyuanService huiyuanService;
-
+    @Resource
+    private YuangongService yuangongService;
+    @Resource
+    private QicaiService qicaiService;
+    /**
+     * 获取会员列表
+     */
     @GetMapping("/huiyuan")
     public ResponseEntity<Map<String, Object>> getHuiyuan() {
         List<Huiyuan> allHuiyuan = huiyuanService.getAllHuiyuan();
@@ -28,6 +38,9 @@ public class HuiyuanController {
         return ResponseEntity.ok(huiyuanMap);
     }
 
+    /**
+     * 添加会员
+     */
     @PostMapping("/addHuiyuan")
     public ResponseEntity<Map<String, Object>> addHuiyuan(@RequestBody Huiyuan huiyuan) {
         String time = DateUtil.getTodayDate();
@@ -43,6 +56,9 @@ public class HuiyuanController {
         return ResponseEntity.ok(huiyuanMap);
     }
 
+    /**
+     * 删除会员
+     */
     @PostMapping("/deleteHuiyuanById")
     public ResponseEntity<Map<String, Object>> deleteHuiyuanById(@RequestParam Integer id) {
         huiyuanService.deleteHuiyuanById(id);
@@ -51,6 +67,9 @@ public class HuiyuanController {
         return ResponseEntity.ok(huiyuanMap);
     }
 
+    /**
+     * 修改会员信息
+     */
     @PostMapping("/updateHuiyuanById")
     public ResponseEntity<Map<String, Object>> updateHuiyuanById(@RequestBody Huiyuan huiyuan) {
         String time = DateUtil.getTodayDate();
@@ -61,8 +80,11 @@ public class HuiyuanController {
         return ResponseEntity.ok(huiyuanMap);
     }
 
+    /**
+     * 会员登录
+     */
     @PostMapping("/huiyuanLogin")
-    public ResponseEntity<Map<String, Object>> huiyuanLogin(@RequestParam String cardno, @RequestParam String pass) {
+    public ResponseEntity<Map<String, Object>> huiyuanLogin(HttpSession session, @RequestParam String cardno, @RequestParam String pass) {
         log.info("会员登录：cardno={}", cardno);
         Map<String, Object> result = new HashMap<>();
         Huiyuan huiyuan = huiyuanService.login(cardno, pass);
@@ -70,10 +92,30 @@ public class HuiyuanController {
             result.put("success", true);
             result.put("message", "登录成功");
             result.put("data", huiyuan);
+            //将会员信息存入session中
+            session.setAttribute("member", huiyuan);
+            //登录成功后，把总和信息也存入session中
+            putUserInSession(session);
         } else {
             result.put("success", false);
             result.put("message", "卡号或密码错误");
         }
         return ResponseEntity.ok(result);
+    }
+
+    //获取总和信息并存入session
+    private void putUserInSession(HttpSession session){
+        saveInfoInSession(session, huiyuanService, yuangongService, qicaiService);
+    }
+
+    public static void saveInfoInSession(HttpSession session, HuiyuanService huiyuanService, YuangongService yuangongService, QicaiService qicaiService) {
+        Integer memberTotal = huiyuanService.getHuiyuanCount();
+        Integer staffTotal = yuangongService.getYuangongCount();
+        Integer equipmentTotal = qicaiService.getQicaiCount();
+        Integer humanTotal = memberTotal + staffTotal ;
+        session.setAttribute("memberTotal", memberTotal);
+        session.setAttribute("staffTotal", staffTotal);
+        session.setAttribute("equipmentTotal", equipmentTotal);
+        session.setAttribute("humanTotal", humanTotal);
     }
 }

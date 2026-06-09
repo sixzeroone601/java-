@@ -9,6 +9,19 @@
         <outputRelativeToContentRoot value="true" />
         <module name="demo" />
         <module name="learnSpringboot" />
+        <module name="LearnSpringbootVue" />
+      </profile>
+      <profile name="Annotation profile for nvidiaCRM" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.46/lombok-1.18.46.jar" />
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.46/lombok-1.18.46.jar" />
+        </processorPath>
+        <module name="nvidiaCRM" />
+        <module name="InventoryManagement" />
+        <module name="CarManager" />
       </profile>
       <profile name="Annotation profile for GymManageSystem" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
@@ -17,10 +30,7 @@
         <processorPath useClasspath="false">
           <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.46/lombok-1.18.46.jar" />
         </processorPath>
-        <module name="nvidiaCRM" />
         <module name="GymManageSystem" />
-        <module name="InventoryManagement" />
-        <module name="CarManager" />
       </profile>
     </annotationProcessing>
   </component>
@@ -29,6 +39,7 @@
       <module name="CarManager" options="-parameters" />
       <module name="GymManageSystem" options="-parameters" />
       <module name="InventoryManagement" options="-parameters" />
+      <module name="LearnSpringbootVue" options="-parameters" />
       <module name="demo" options="-parameters" />
       <module name="learnSpringboot" options="-parameters" />
       <module name="nvidiaCRM" options="-parameters" />

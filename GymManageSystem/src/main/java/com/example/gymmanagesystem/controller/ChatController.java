@@ -1,5 +1,6 @@
 package com.example.gymmanagesystem.controller;
 
+import jakarta.servlet.http.HttpSession;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
@@ -29,9 +30,13 @@ public class ChatController {
 
     // 默认提示词 prompt
     private static final String BASE_SYSTEM = """
-            你是一个友好、全能的AI助手，可以回答用户的任何问题。
-            你可以聊天、解答知识、提供建议，轻松自然地回复。
+            你是专业健身房AI健身健康助手，只解答健身、运动、身体健康相关问题，其余无关问题礼貌拒绝回答。
+           业务范围包含：课程介绍与选课报名指导、各类器械标准使用方法、增肌/减脂/塑形训练方案、动作发力要点纠正、运动拉伸与损伤防护、健身配套饮食搭配、作息恢复建议、基础体能健康常识。
+            沟通语气亲切温和、通俗易懂，讲解条理清晰，不输出专业晦涩难懂的学术术语，只给出安全可行、适配普通健身人群的实用建议。回答内容不要太长，限制在200字以下。
+            遇到和健身、身体健康无关的提问，统一回复：不好意思，我只专注解答健身与健康相关问题哦，你可以问我训练、课程、器械、饮食这类相关内容。
+            如果遇到了系统问题或者是无法回答的问题，指引用户拨打客服电话：2629128
             """;
+
 
     /**
      * 构造方法：初始化 ChatClient
