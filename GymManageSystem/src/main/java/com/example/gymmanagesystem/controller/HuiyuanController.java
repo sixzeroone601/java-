@@ -103,6 +103,18 @@ public class HuiyuanController {
         return ResponseEntity.ok(result);
     }
 
+    /**
+     * 获取当前登录会员信息
+     */
+    @GetMapping("/getCurrentMember")
+    public ResponseEntity<Map<String, Object>> getCurrentMember(HttpSession session) {
+        Huiyuan member = (Huiyuan) session.getAttribute("member");
+        Map<String, Object> result = new HashMap<>();
+        result.put("success", true);
+        result.put("data", member);
+        return ResponseEntity.ok(result);
+    }
+
     //获取总和信息并存入session
     private void putUserInSession(HttpSession session){
         saveInfoInSession(session, huiyuanService, yuangongService, qicaiService);
