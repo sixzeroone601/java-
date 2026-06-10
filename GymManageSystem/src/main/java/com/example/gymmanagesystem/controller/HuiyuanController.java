@@ -19,7 +19,6 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api")
 public class HuiyuanController {
-    private static final String SESSION_USER = "user";
     @Resource
     private HuiyuanService huiyuanService;
     @Resource
@@ -112,6 +111,17 @@ public class HuiyuanController {
         Map<String, Object> result = new HashMap<>();
         result.put("success", true);
         result.put("data", member);
+        return ResponseEntity.ok(result);
+    }
+
+    /**
+     *注销会员\管理员账号
+     */
+    @GetMapping("/logout")
+    public ResponseEntity<Map<String, Object>> logOutCurrentMember(HttpSession session) {
+        session.invalidate();
+        Map<String, Object> result = new HashMap<>();
+        result.put("success", true);
         return ResponseEntity.ok(result);
     }
 

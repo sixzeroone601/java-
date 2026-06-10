@@ -1,7 +1,6 @@
 package com.example.gymmanagesystem.controller;
 
 import com.example.gymmanagesystem.pojo.Admin;
-import com.example.gymmanagesystem.response.Response;
 import com.example.gymmanagesystem.service.AdminService;
 import com.example.gymmanagesystem.service.HuiyuanService;
 import com.example.gymmanagesystem.service.QicaiService;
@@ -27,12 +26,16 @@ public class AdminController {
     @PostMapping("/login")
     public ResponseEntity<Map<String, Object>> login(@RequestParam String username, @RequestParam String password,HttpSession session) {
         Admin admin = adminService.login(username, password);
+        HashMap<String, Object> map = new HashMap<>();
         if (admin == null) {
-            return Response.fail("用户名或密码错误");
+            map.put("success", false);
+            map.put("message", "用户名或密码错误");
+            return ResponseEntity.ok(map);
         }
         //登录成功后，把admin对象和其他信息也存入session中
         putAdminInSession(session, admin);
-        return ResponseEntity.ok(Response.success());
+        map.put("success", true);
+        return ResponseEntity.ok(map);
     }
 
     @GetMapping("/adminMain")
