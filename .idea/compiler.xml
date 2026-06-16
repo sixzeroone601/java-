@@ -11,6 +11,7 @@
         <module name="InventorySystem" />
         <module name="demo" />
         <module name="LearnSpringbootVue" />
+        <module name="CRM" />
       </profile>
       <profile name="Annotation profile for nvidiaCRM" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
@@ -29,6 +30,7 @@
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="CRM" options="-parameters" />
       <module name="CarManager" options="-parameters" />
       <module name="GymManageSystem" options="-parameters" />
       <module name="InventoryManagement" options="-parameters" />

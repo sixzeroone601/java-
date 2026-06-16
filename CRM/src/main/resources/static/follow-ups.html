@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM系统 - 跟进记录</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <a href="/" class="sidebar-brand">
+                <i class="bi bi-people-fill"></i>
+                <span>CRM系统</span>
+            </a>
+        </div>
+        <div class="sidebar-nav">
+            <div class="nav-section-title">主菜单</div>
+            <a href="/" class="nav-item">
+                <i class="bi bi-grid-1x2-fill"></i>
+                <span>仪表板</span>
+            </a>
+            <a href="/users.html" class="nav-item">
+                <i class="bi bi-person-badge-fill"></i>
+                <span>用户管理</span>
+            </a>
+            <a href="/customers.html" class="nav-item">
+                <i class="bi bi-building-fill"></i>
+                <span>客户管理</span>
+            </a>
+            <a href="/contacts.html" class="nav-item">
+                <i class="bi bi-person-lines-fill"></i>
+                <span>联系人管理</span>
+            </a>
+            <a href="/follow-ups.html" class="nav-item active">
+                <i class="bi bi-calendar-check-fill"></i>
+                <span>跟进记录</span>
+            </a>
+            <a href="/tags.html" class="nav-item">
+                <i class="bi bi-tags-fill"></i>
+                <span>客户标签</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="content-header">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-outline-primary d-lg-none" onclick="crm.toggleSidebar()">
+                    <i class="bi bi-list"></i>
+                </button>
+                <h1 class="page-title">跟进记录</h1>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="showCreateModal()">
+                    <i class="bi bi-plus-lg me-1"></i>新增跟进
+                </button>
+            </div>
+        </header>
+
+        <div class="content-area">
+            <!-- Filter -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <select class="form-select" id="filter-customer">
+                                <option value="">全部客户</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select" id="filter-sales">
+                                <option value="">全部销售</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="search-box">
+                                <i class="bi bi-search"></i>
+                                <input type="text" class="form-control" id="search-input" placeholder="搜索跟进内容...">
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn btn-outline-primary w-100" onclick="loadFollowUps()">
+                                <i class="bi bi-arrow-repeat me-1"></i>刷新
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Follow-ups List -->
+            <div id="followups-list">
+                <div class="loading-spinner">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Create/Edit Modal -->
+    <div class="modal fade" id="followup-modal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal-title">新增跟进记录</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="followup-form">
+                        <input type="hidden" id="followup-id">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">关联客户 <span class="text-danger">*</span></label>
+                                <select class="form-select" id="customer-id" required onchange="loadContactsForCustomer()">
+                                    <option value="">请选择客户</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">关联联系人</label>
+                                <select class="form-select" id="contact-id">
+                                    <option value="">请选择联系人</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">跟进人 <span class="text-danger">*</span></label>
+                                <select class="form-select" id="sales-id" required>
+                                    <option value="">请选择销售</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">下次跟进日期</label>
+                                <input type="date" class="form-control" id="next-follow-date">
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label class="form-label">跟进内容</label>
+                                <textarea class="form-control" id="content" rows="4" placeholder="请输入跟进内容..."></textarea>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="saveFollowUp()">
+                        <i class="bi bi-check-lg me-1"></i>保存
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/common.js"></script>
+    <script>
+        let followupModal;
+        let customers = [];
+        let users = [];
+        let contacts = [];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            followupModal = new bootstrap.Modal(document.getElementById('followup-modal'));
+            
+            // Load data for dropdowns
+            try {
+                customers = await crm.apiRequest('/customers');
+                users = await crm.apiRequest('/users');
+                
+                const customerSelect = document.getElementById('customer-id');
+                const filterCustomer = document.getElementById('filter-customer');
+                customers.forEach(c => {
+                    customerSelect.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+                    filterCustomer.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+                });
+
+                const salesSelect = document.getElementById('sales-id');
+                const filterSales = document.getElementById('filter-sales');
+                users.filter(u => u.role === 'sales' || u.role === 'manager').forEach(u => {
+                    salesSelect.innerHTML += `<option value="${u.id}">${u.realName || u.username}</option>`;
+                    filterSales.innerHTML += `<option value="${u.id}">${u.realName || u.username}</option>`;
+                });
+            } catch (e) {}
+
+            loadFollowUps();
+
+            document.getElementById('search-input').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') loadFollowUps();
+            });
+            document.getElementById('filter-customer').addEventListener('change', loadFollowUps);
+            document.getElementById('filter-sales').addEventListener('change', loadFollowUps);
+        });
+
+        // Load Contacts for selected customer
+        async function loadContactsForCustomer() {
+            const customerId = document.getElementById('customer-id').value;
+            const contactSelect = document.getElementById('contact-id');
+            contactSelect.innerHTML = '<option value="">请选择联系人</option>';
+            
+            if (!customerId) return;
+            
+            try {
+                contacts = await crm.apiRequest(`/contacts?customerId=${customerId}`);
+                contacts.forEach(c => {
+                    contactSelect.innerHTML += `<option value="${c.id}">${c.name}${c.isPrimary === 1 ? ' (主要)' : ''}</option>`;
+                });
+            } catch (e) {}
+        }
+
+        // Load Follow-ups
+        async function loadFollowUps() {
+            const customerId = document.getElementById('filter-customer').value;
+            const salesId = document.getElementById('filter-sales').value;
+            const search = document.getElementById('search-input').value.trim();
+
+            let endpoint = '/follow-ups';
+            if (customerId) endpoint += `?customerId=${customerId}`;
+            else if (salesId) endpoint += `?salesId=${salesId}`;
+
+            try {
+                const followups = await crm.apiRequest(endpoint);
+                let filtered = followups;
+                if (search) {
+                    filtered = followups.filter(f =>
+                        f.content && f.content.toLowerCase().includes(search.toLowerCase())
+                    );
+                }
+
+                const container = document.getElementById('followups-list');
+                if (filtered.length === 0) {
+                    container.innerHTML = crm.getEmptyState('bi-calendar-x', '暂无跟进记录', '还没有跟进记录');
+                    return;
+                }
+
+                container.innerHTML = filtered.map(f => {
+                    const customer = customers.find(c => c.id === f.customerId);
+                    const sales = users.find(u => u.id === f.salesId);
+                    const contact = f.contactId ? contacts.find(c => c.id === f.contactId) : null;
+                    return `
+                    <div class="card mb-3 fade-in hover-scale">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="avatar">${sales ? (sales.realName || sales.username).charAt(0) : 'S'}</div>
+                                    <div>
+                                        <div class="fw-medium">${sales ? (sales.realName || sales.username) : '未知销售'}</div>
+                                        <div class="text-muted small">${crm.formatDateTime(f.createdAt)}</div>
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="badge ${crm.getStatusBadgeClass(customer ? customer.status : 1)}">${customer ? customer.name : '未知客户'}</span>
+                                    ${contact ? `<span class="badge bg-light text-dark">${contact.name}</span>` : ''}
+                                    <div class="action-buttons">
+                                        <button class="btn btn-sm btn-warning btn-icon" onclick="editFollowUp(${f.id})" title="编辑">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-danger btn-icon" onclick="deleteFollowUp(${f.id})" title="删除">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <p class="mb-0">${f.content || '无跟进内容'}</p>
+                            </div>
+                            ${f.nextFollowDate ? `
+                            <div class="d-flex align-items-center gap-2 text-muted small">
+                                <i class="bi bi-calendar-event"></i>
+                                <span>下次跟进：${crm.formatDate(f.nextFollowDate)}</span>
+                            </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `}).join('');
+            } catch (error) {
+                document.getElementById('followups-list').innerHTML = `<div class="text-danger text-center py-4">加载失败</div>`;
+            }
+        }
+
+        // Show Create Modal
+        function showCreateModal() {
+            document.getElementById('modal-title').textContent = '新增跟进记录';
+            document.getElementById('followup-id').value = '';
+            document.getElementById('followup-form').reset();
+            document.getElementById('contact-id').innerHTML = '<option value="">请选择联系人</option>';
+            followupModal.show();
+        }
+
+        // Edit Follow-up
+        async function editFollowUp(id) {
+            try {
+                const f = await crm.apiRequest(`/follow-ups/${id}`);
+                document.getElementById('modal-title').textContent = '编辑跟进记录';
+                document.getElementById('followup-id').value = f.id;
+                document.getElementById('customer-id').value = f.customerId;
+                await loadContactsForCustomer();
+                document.getElementById('contact-id').value = f.contactId || '';
+                document.getElementById('sales-id').value = f.salesId;
+                document.getElementById('content').value = f.content || '';
+                document.getElementById('next-follow-date').value = f.nextFollowDate || '';
+                followupModal.show();
+            } catch (error) {
+                crm.showToast('获取跟进记录失败', 'error');
+            }
+        }
+
+        // Save Follow-up
+        async function saveFollowUp() {
+            const id = document.getElementById('followup-id').value;
+            const customerId = parseInt(document.getElementById('customer-id').value);
+            const contactId = document.getElementById('contact-id').value ? parseInt(document.getElementById('contact-id').value) : null;
+            const salesId = parseInt(document.getElementById('sales-id').value);
+            const content = document.getElementById('content').value.trim();
+            const nextFollowDate = document.getElementById('next-follow-date').value || null;
+
+            if (!customerId) {
+                crm.showToast('请选择关联客户', 'error');
+                return;
+            }
+            if (!salesId) {
+                crm.showToast('请选择跟进人', 'error');
+                return;
+            }
+
+            const data = { customerId, contactId, salesId, content, nextFollowDate };
+
+            try {
+                if (id) {
+                    await crm.apiRequest(`/follow-ups/${id}`, 'PUT', data);
+                    crm.showToast('跟进记录更新成功');
+                } else {
+                    await crm.apiRequest('/follow-ups', 'POST', data);
+                    crm.showToast('跟进记录创建成功');
+                }
+                followupModal.hide();
+                loadFollowUps();
+            } catch (error) {}
+        }
+
+        // Delete Follow-up
+        async function deleteFollowUp(id) {
+            if (!crm.confirmDelete('确定要删除该跟进记录吗？')) return;
+            try {
+                await crm.apiRequest(`/follow-ups/${id}`, 'DELETE');
+                crm.showToast('跟进记录删除成功');
+                loadFollowUps();
+            } catch (error) {}
+        }
+    </script>
+</body>
+</html>

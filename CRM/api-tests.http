@@ -1,0 +1,339 @@
+### CRM系统 - API测试
+
+@host = http://localhost:8086
+@contentType = application/json
+
+### ========== 用户管理 ==========
+
+### 创建用户(管理员)
+POST {{host}}/api/users
+Content-Type: {{contentType}}
+
+{
+  "username": "admin",
+  "password": "123456",
+  "realName": "管理员",
+  "role": "admin",
+  "status": 1
+}
+
+### 创建用户(销售)
+POST {{host}}/api/users
+Content-Type: {{contentType}}
+
+{
+  "username": "sales01",
+  "password": "123456",
+  "realName": "张三",
+  "role": "sales",
+  "status": 1
+}
+
+### 创建用户(经理)
+POST {{host}}/api/users
+Content-Type: {{contentType}}
+
+{
+  "username": "manager01",
+  "password": "123456",
+  "realName": "李四",
+  "role": "manager",
+  "status": 1
+}
+
+### 获取用户列表
+GET {{host}}/api/users
+
+### 根据ID获取用户
+GET {{host}}/api/users/1
+
+### 根据角色获取用户
+GET {{host}}/api/users?role=sales
+
+### 根据状态获取用户
+GET {{host}}/api/users?status=1
+
+### 更新用户
+PUT {{host}}/api/users/2
+Content-Type: {{contentType}}
+
+{
+  "username": "sales01",
+  "realName": "张三-更新",
+  "role": "sales",
+  "status": 1
+}
+
+### 删除用户
+DELETE {{host}}/api/users/3
+
+### 用户名重复测试
+POST {{host}}/api/users
+Content-Type: {{contentType}}
+
+{
+  "username": "admin",
+  "password": "123456",
+  "realName": "重复用户"
+}
+
+### ========== 客户管理 ==========
+
+### 创建客户1
+POST {{host}}/api/customers
+Content-Type: {{contentType}}
+
+{
+  "name": "华为技术有限公司",
+  "industry": "科技",
+  "source": "官网",
+  "status": 1,
+  "ownerId": 1,
+  "address": "广东省深圳市南山区"
+}
+
+### 创建客户2
+POST {{host}}/api/customers
+Content-Type: {{contentType}}
+
+{
+  "name": "阿里巴巴集团",
+  "industry": "互联网",
+  "source": "转介绍",
+  "status": 2,
+  "ownerId": 2,
+  "address": "浙江省杭州市西湖区"
+}
+
+### 创建客户3
+POST {{host}}/api/customers
+Content-Type: {{contentType}}
+
+{
+  "name": "腾讯科技",
+  "industry": "互联网",
+  "source": "展会",
+  "status": 3,
+  "ownerId": 1,
+  "address": "广东省深圳市"
+}
+
+### 获取客户列表
+GET {{host}}/api/customers
+
+### 根据ID获取客户
+GET {{host}}/api/customers/1
+
+### 根据销售ID获取客户
+GET {{host}}/api/customers?ownerId=1
+
+### 根据状态获取客户
+GET {{host}}/api/customers?status=2
+
+### 根据名称搜索客户
+GET {{host}}/api/customers?name=华为
+
+### 更新客户
+PUT {{host}}/api/customers/1
+Content-Type: {{contentType}}
+
+{
+  "name": "华为技术有限公司",
+  "industry": "通信科技",
+  "source": "官网",
+  "status": 2,
+  "ownerId": 1,
+  "address": "广东省深圳市龙岗区"
+}
+
+### 删除客户
+DELETE {{host}}/api/customers/3
+
+### ========== 联系人管理 ==========
+
+### 创建联系人1(主要联系人)
+POST {{host}}/api/contacts
+Content-Type: {{contentType}}
+
+{
+  "customerId": 1,
+  "name": "李明",
+  "phone": "13800138000",
+  "email": "liming@huawei.com",
+  "position": "技术总监",
+  "isPrimary": 1
+}
+
+### 创建联系人2(普通联系人)
+POST {{host}}/api/contacts
+Content-Type: {{contentType}}
+
+{
+  "customerId": 1,
+  "name": "王芳",
+  "phone": "13900139000",
+  "email": "wangfang@huawei.com",
+  "position": "采购经理",
+  "isPrimary": 0
+}
+
+### 创建联系人3(阿里巴巴)
+POST {{host}}/api/contacts
+Content-Type: {{contentType}}
+
+{
+  "customerId": 2,
+  "name": "赵强",
+  "phone": "13700137000",
+  "email": "zhaoqiang@alibaba.com",
+  "position": "技术负责人",
+  "isPrimary": 1
+}
+
+### 获取联系人列表
+GET {{host}}/api/contacts
+
+### 根据客户ID获取联系人
+GET {{host}}/api/contacts?customerId=1
+
+### 根据ID获取联系人
+GET {{host}}/api/contacts/1
+
+### 更新联系人
+PUT {{host}}/api/contacts/1
+Content-Type: {{contentType}}
+
+{
+  "customerId": 1,
+  "name": "李明-更新",
+  "phone": "13800138001",
+  "email": "liming_new@huawei.com",
+  "position": "高级技术总监",
+  "isPrimary": 1
+}
+
+### 删除联系人
+DELETE {{host}}/api/contacts/3
+
+### ========== 跟进记录管理 ==========
+
+### 创建跟进记录1
+POST {{host}}/api/follow-ups
+Content-Type: {{contentType}}
+
+{
+  "customerId": 1,
+  "contactId": 1,
+  "salesId": 1,
+  "content": "初次沟通，客户对产品感兴趣，需求已记录",
+  "nextFollowDate": "2026-06-24"
+}
+
+### 创建跟进记录2
+POST {{host}}/api/follow-ups
+Content-Type: {{contentType}}
+
+{
+  "customerId": 1,
+  "contactId": 1,
+  "salesId": 1,
+  "content": "第二次跟进，客户确认需求，准备报价",
+  "nextFollowDate": "2026-06-28"
+}
+
+### 创建跟进记录3(阿里巴巴)
+POST {{host}}/api/follow-ups
+Content-Type: {{contentType}}
+
+{
+  "customerId": 2,
+  "contactId": 3,
+  "salesId": 2,
+  "content": "转介绍客户，初步了解需求",
+  "nextFollowDate": "2026-06-25"
+}
+
+### 获取跟进记录列表
+GET {{host}}/api/follow-ups
+
+### 根据客户ID获取跟进记录
+GET {{host}}/api/follow-ups?customerId=1
+
+### 根据销售ID获取跟进记录
+GET {{host}}/api/follow-ups?salesId=1
+
+### 根据ID获取跟进记录
+GET {{host}}/api/follow-ups/1
+
+### 更新跟进记录
+PUT {{host}}/api/follow-ups/1
+Content-Type: {{contentType}}
+
+{
+  "customerId": 1,
+  "contactId": 1,
+  "salesId": 1,
+  "content": "初次沟通，客户对产品非常感兴趣，需求已详细记录",
+  "nextFollowDate": "2026-06-24"
+}
+
+### 删除跟进记录
+DELETE {{host}}/api/follow-ups/3
+
+### ========== 客户标签管理 ==========
+
+### 创建标签1
+POST {{host}}/api/customer-tags
+Content-Type: {{contentType}}
+
+{
+  "customerId": 1,
+  "tagName": "VIP"
+}
+
+### 创建标签2
+POST {{host}}/api/customer-tags
+Content-Type: {{contentType}}
+
+{
+  "customerId": 1,
+  "tagName": "急需"
+}
+
+### 创建标签3(阿里巴巴)
+POST {{host}}/api/customer-tags
+Content-Type: {{contentType}}
+
+{
+  "customerId": 2,
+  "tagName": "VIP"
+}
+
+### 获取标签列表
+GET {{host}}/api/customer-tags
+
+### 根据客户ID获取标签
+GET {{host}}/api/customer-tags?customerId=1
+
+### 根据ID获取标签
+GET {{host}}/api/customer-tags/1
+
+### 删除标签
+DELETE {{host}}/api/customer-tags/3
+
+### ========== 异常测试 ==========
+
+### 查询不存在的用户
+GET {{host}}/api/users/9999
+
+### 查询不存在的客户
+GET {{host}}/api/customers/9999
+
+### 参数校验失败
+POST {{host}}/api/users
+Content-Type: {{contentType}}
+
+{
+  "username": "",
+  "password": ""
+}
