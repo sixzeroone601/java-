@@ -1,0 +1,212 @@
+### 进销存系统 - API 测试
+
+@host = http://localhost:8085
+@contentType = application/json
+
+### ========== 仪表板 ==========
+GET {{host}}/api/dashboard
+
+### ========== 库存管理 ==========
+
+### 获取库存列表
+GET {{host}}/api/stocks
+
+### 新增库存商品1
+POST {{host}}/api/stocks
+Content-Type: {{contentType}}
+
+{
+  "productName": "苹果",
+  "stockNum": 100
+}
+
+### 新增库存商品2
+POST {{host}}/api/stocks
+Content-Type: {{contentType}}
+
+{
+  "productName": "香蕉",
+  "stockNum": 30
+}
+
+### 新增库存商品3
+POST {{host}}/api/stocks
+Content-Type: {{contentType}}
+
+{
+  "productName": "橙子",
+  "stockNum": 200
+}
+
+### 根据ID查询库存
+GET {{host}}/api/stocks/1
+
+### 根据商品名称查询库存
+GET {{host}}/api/stocks/by-name?productName=苹果
+
+### 搜索库存（关键字）
+GET {{host}}/api/stocks?productName=苹
+
+### 更新库存
+PUT {{host}}/api/stocks/1
+Content-Type: {{contentType}}
+
+{
+  "productName": "苹果",
+  "stockNum": 150
+}
+
+### 删除库存
+DELETE {{host}}/api/stocks/3
+
+### ========== 进货管理 ==========
+
+### 进货1
+POST {{host}}/api/purchases
+Content-Type: {{contentType}}
+
+{
+  "productName": "苹果",
+  "purchaseNum": 100,
+  "purchasePrice": 5.00,
+  "purchaseDate": "2026-06-01"
+}
+
+### 进货2
+POST {{host}}/api/purchases
+Content-Type: {{contentType}}
+
+{
+  "productName": "香蕉",
+  "purchaseNum": 50,
+  "purchasePrice": 3.50,
+  "purchaseDate": "2026-06-05"
+}
+
+### 进货3
+POST {{host}}/api/purchases
+Content-Type: {{contentType}}
+
+{
+  "productName": "橙子",
+  "purchaseNum": 200,
+  "purchasePrice": 4.20,
+  "purchaseDate": "2026-06-10"
+}
+
+### 获取进货列表
+GET {{host}}/api/purchases
+
+### 按ID获取进货
+GET {{host}}/api/purchases/1
+
+### 搜索进货
+GET {{host}}/api/purchases?productName=苹果
+
+### 更新进货
+PUT {{host}}/api/purchases/1
+Content-Type: {{contentType}}
+
+{
+  "productName": "苹果",
+  "purchaseNum": 120,
+  "purchasePrice": 5.50,
+  "purchaseDate": "2026-06-01"
+}
+
+### 删除进货
+DELETE {{host}}/api/purchases/1
+
+### ========== 销售管理 ==========
+
+### 销售1
+POST {{host}}/api/sales
+Content-Type: {{contentType}}
+
+{
+  "productName": "苹果",
+  "salesNum": 10,
+  "salesPrice": 8.00,
+  "salesDate": "2026-06-15"
+}
+
+### 销售2
+POST {{host}}/api/sales
+Content-Type: {{contentType}}
+
+{
+  "productName": "香蕉",
+  "salesNum": 20,
+  "salesPrice": 5.00,
+  "salesDate": "2026-06-15"
+}
+
+### 销售3
+POST {{host}}/api/sales
+Content-Type: {{contentType}}
+
+{
+  "productName": "橙子",
+  "salesNum": 30,
+  "salesPrice": 6.00,
+  "salesDate": "2026-06-16"
+}
+
+### 获取销售列表
+GET {{host}}/api/sales
+
+### 按ID获取销售
+GET {{host}}/api/sales/1
+
+### 搜索销售
+GET {{host}}/api/sales?productName=苹果
+
+### 更新销售
+PUT {{host}}/api/sales/1
+Content-Type: {{contentType}}
+
+{
+  "productName": "苹果",
+  "salesNum": 15,
+  "salesPrice": 8.50,
+  "salesDate": "2026-06-15"
+}
+
+### 删除销售
+DELETE {{host}}/api/sales/1
+
+### ========== 异常测试 ==========
+
+### 参数校验失败 - 空商品名
+POST {{host}}/api/purchases
+Content-Type: {{contentType}}
+
+{
+  "productName": "",
+  "purchaseNum": 10,
+  "purchasePrice": 5.00,
+  "purchaseDate": "2026-06-01"
+}
+
+### 库存不足测试
+POST {{host}}/api/sales
+Content-Type: {{contentType}}
+
+{
+  "productName": "苹果",
+  "salesNum": 99999,
+  "salesPrice": 8.00,
+  "salesDate": "2026-06-16"
+}
+
+### 商品名称重复
+POST {{host}}/api/stocks
+Content-Type: {{contentType}}
+
+{
+  "productName": "苹果",
+  "stockNum": 10
+}
+
+### 查询不存在的记录
+GET {{host}}/api/purchases/9999

@@ -1,0 +1,16 @@
+body {
+    background-color: #f5f7fa;
+}
+.navbar-brand {
+    font-weight: bold;
+}
+.stat-card {
+    transition: transform 0.2s;
+}
+.stat-card:hover {
+    transform: translateY(-3px);
+}
+.card {
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    margin-bottom: 1rem;
+}

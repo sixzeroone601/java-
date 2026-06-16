@@ -7,6 +7,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Objects;
 
 @RestController
 public class FileUploadController {
@@ -29,8 +30,8 @@ public class FileUploadController {
         if (!dir.exists()) {
             dir.mkdir();
         }
-        // 创建文件
-        File file = new File(dir, photo.getOriginalFilename());
+        // 创建文件(确保文件名不为空)
+        File file = new File(dir, Objects.requireNonNull(photo.getOriginalFilename(),"上传的文件没有文件名"));
         photo.transferTo(file);
     }
 }
