@@ -9,7 +9,7 @@
         <outputRelativeToContentRoot value="true" />
         <module name="learnSpringboot" />
         <module name="InventorySystem" />
-        <module name="demo" />
+        <module name="jxc" />
         <module name="LearnSpringbootVue" />
         <module name="CRM" />
       </profile>
@@ -27,6 +27,9 @@
         <module name="CarManager" />
       </profile>
     </annotationProcessing>
+    <bytecodeTargetLevel>
+      <module name="demo" target="17" />
+    </bytecodeTargetLevel>
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
@@ -37,6 +40,7 @@
       <module name="InventorySystem" options="-parameters" />
       <module name="LearnSpringbootVue" options="-parameters" />
       <module name="demo" options="-parameters" />
+      <module name="jxc" options="-parameters" />
       <module name="learnSpringboot" options="-parameters" />
       <module name="nvidiaCRM" options="-parameters" />
     </option>

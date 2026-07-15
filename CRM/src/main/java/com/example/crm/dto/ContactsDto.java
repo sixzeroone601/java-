@@ -7,7 +7,6 @@ import lombok.Data;
 
 @Data
 public class ContactsDto {
-    private Integer id;
 
     @NotNull(message = "关联客户ID不能为空")
     private Integer customerId;
