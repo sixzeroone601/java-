@@ -4,8 +4,8 @@ import com.example.crm.dto.UsersDto;
 import com.example.crm.response.Result;
 import com.example.crm.service.UsersService;
 import com.example.crm.vo.UsersVo;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -37,12 +37,12 @@ public class UsersController {
     }
 
     @PostMapping
-    public Result<UsersVo> create(@Valid @RequestBody UsersDto dto) {
+    public Result<UsersVo> create(@Validated(UsersDto.Create.class) @RequestBody UsersDto dto) {
         return Result.success("创建成功", usersService.create(dto));
     }
 
     @PutMapping("/{id}")
-    public Result<UsersVo> update(@PathVariable Integer id, @Valid @RequestBody UsersDto dto) {
+    public Result<UsersVo> update(@PathVariable Integer id, @Validated(UsersDto.Update.class) @RequestBody UsersDto dto) {
         return Result.success("更新成功", usersService.update(id, dto));
     }
 

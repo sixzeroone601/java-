@@ -6,12 +6,14 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.SoftDelete;
 
 import java.time.LocalDateTime;
 
 @Data
 @Entity
 @Table(name = "customer_tags")
+@SoftDelete(columnName = "deleted_at")
 public class CustomerTags {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
