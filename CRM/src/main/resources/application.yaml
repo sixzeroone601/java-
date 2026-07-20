@@ -3,13 +3,13 @@ spring:
     name: CRM
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/simple_crm?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&createDatabaseIfNotExist=true
-    username: root
-    password: 2629128l
+    url: jdbc:mysql://${DB_HOST:localhost}:3306/simple_crm?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&createDatabaseIfNotExist=true
+    username: ${DB_USER:root}
+    password: ${DB_PASS:2629128l}
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: false
+      show-sql: false
     properties:
       hibernate:
         format_sql: true
