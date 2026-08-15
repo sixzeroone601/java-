@@ -9,7 +9,7 @@
         <outputRelativeToContentRoot value="true" />
         <module name="learnSpringboot" />
         <module name="InventorySystem" />
-        <module name="jxc" />
+        <module name="StudyProject" />
         <module name="LearnSpringbootVue" />
         <module name="CRM" />
       </profile>
@@ -20,14 +20,15 @@
         <processorPath useClasspath="false">
           <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.46/lombok-1.18.46.jar" />
         </processorPath>
-        <module name="nvidiaCRM" />
         <module name="GymManageSystem" />
-        <module name="InventoryManagement" />
+        <module name="nvidiaCRM" />
         <module name="CarManager" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
       <module name="demo" target="17" />
+      <module name="InventoryManagement" target="17" />
+      <module name="jxc" target="17" />
     </bytecodeTargetLevel>
   </component>
   <component name="JavacSettings">
@@ -38,6 +39,7 @@
       <module name="InventoryManagement" options="-parameters" />
       <module name="InventorySystem" options="-parameters" />
       <module name="LearnSpringbootVue" options="-parameters" />
+      <module name="StudyProject" options="-parameters" />
       <module name="demo" options="-parameters" />
       <module name="jxc" options="-parameters" />
       <module name="learnSpringboot" options="-parameters" />

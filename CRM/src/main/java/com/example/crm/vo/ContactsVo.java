@@ -27,8 +27,9 @@ public class ContactsVo {
         vo.setPhone(contact.getPhone());
         vo.setEmail(contact.getEmail());
         vo.setPosition(contact.getPosition());
-        vo.setIsPrimary(contact.getIsPrimary());
-        vo.setIsPrimaryText(contact.getIsPrimary() == 1 ? "是" : "否");
+        Integer isPrimary = contact.getIsPrimary();
+        vo.setIsPrimary(isPrimary);
+        vo.setIsPrimaryText(isPrimary != null && isPrimary == 1 ? "是" : "否");
         vo.setCreatedAt(contact.getCreatedAt());
         vo.setUpdatedAt(contact.getUpdatedAt());
         return vo;

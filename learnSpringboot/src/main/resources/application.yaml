@@ -1,5 +1,0 @@
-spring:
-  application:
-    name: learnSpringboot
-  profiles:
-    active: dev

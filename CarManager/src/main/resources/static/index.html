@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>仪表盘 - CarManager 智慧车辆管理系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav>
+        <div class="container">
+            <div class="logo">
+                <div class="logo-icon">🚗</div>
+                <span>CarManager</span>
+            </div>
+            
+            <div class="nav-links">
+                <a href="index.html" class="nav-link active">仪表盘</a>
+                <a href="#" class="nav-link">车辆管理</a>
+                <a href="#" class="nav-link">统计分析</a>
+                <a href="#" class="nav-link">系统设置</a>
+            </div>
+            
+            <div class="nav-actions">
+                <span id="currentUser" class="nav-link" style="cursor: default;">用户</span>
+                <button id="logoutBtn" class="btn btn-outline">退出登录</button>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="dashboard-container">
+        <div class="container">
+            <div class="page-header">
+                <h1>欢迎回来</h1>
+                <p>这是您的车辆管理仪表盘，实时查看您的车辆信息</p>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue">🚙</div>
+                    <div class="stat-value" id="totalVehicles">0</div>
+                    <div class="stat-label">车辆总数</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon green">🏭</div>
+                    <div class="stat-value" id="totalBrands">0</div>
+                    <div class="stat-label">品牌数量</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon purple">⚡</div>
+                    <div class="stat-value" id="electricVehicles">0</div>
+                    <div class="stat-label">新能源车辆</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon orange">🎨</div>
+                    <div class="stat-value" id="totalColors">0</div>
+                    <div class="stat-label">颜色种类</div>
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <div class="table-header">
+                    <h2>车辆列表</h2>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div class="search-box">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" id="searchInput" placeholder="搜索品牌或车牌号">
+                        </div>
+                        <button id="addVehicleBtn" class="btn btn-primary">
+                            <span>+</span> 添加车辆
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="vehicleTableContainer">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>车牌号</th>
+                                <th>品牌</th>
+                                <th>车型</th>
+                                <th>颜色</th>
+                                <th>排量</th>
+                                <th>电池类型</th>
+                                <th>创建时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vehicleTableBody">
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div id="emptyState" class="empty-state" style="display: none;">
+                    <div class="empty-icon">🚗</div>
+                    <h3>暂无车辆</h3>
+                    <p>点击上方按钮添加您的第一辆车辆</p>
+                </div>
+            </div>
+            
+            <div class="footer">
+                <p>© 2024 CarManager 智慧车辆管理系统 | 版本 1.0.0</p>
+            </div>
+        </div>
+    </div>
+    
+    <div id="addVehicleModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>添加车辆</h2>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            
+            <form id="addVehicleForm">
+                <div class="form-group">
+                    <label for="brand">品牌 *</label>
+                    <input type="text" id="brand" name="brand" placeholder="如：奔驰、宝马、特斯拉" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="license">车牌号 *</label>
+                    <input type="text" id="license" name="license" placeholder="如：京A12345" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="model">车型</label>
+                    <input type="text" id="model" name="model" placeholder="如：E300L、Model 3">
+                </div>
+                
+                <div class="form-group">
+                    <label for="code">车辆编号</label>
+                    <input type="text" id="code" name="code" placeholder="车辆内部编号">
+                </div>
+                
+                <div class="form-group">
+                    <label for="displacement">排量</label>
+                    <input type="text" id="displacement" name="displacement" placeholder="如：2.0T、1.5L">
+                </div>
+                
+                <div class="form-group">
+                    <label for="type">车辆类型</label>
+                    <input type="text" id="type" name="type" placeholder="如：轿车、SUV、MPV">
+                </div>
+                
+                <div class="form-group">
+                    <label for="color">颜色</label>
+                    <input type="text" id="color" name="color" placeholder="如：白色、黑色、红色">
+                </div>
+                
+                <div class="form-group">
+                    <label for="batteryType">电池类型</label>
+                    <input type="text" id="batteryType" name="batteryType" placeholder="如：磷酸铁锂、三元锂（新能源车辆填写）">
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">确认添加</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            api.getCurrentUser().then(user => {
+                if (!user) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+                document.getElementById('currentUser').textContent = user.username;
+                loadVehicleList();
+            });
+            
+            document.getElementById('logoutBtn').addEventListener('click', function() {
+                api.logout().then(() => {
+                    window.location.href = 'login.html';
+                });
+            });
+            
+            document.getElementById('addVehicleBtn').addEventListener('click', function() {
+                document.getElementById('addVehicleModal').classList.add('active');
+            });
+            
+            document.getElementById('searchInput').addEventListener('input', function() {
+                loadVehicleList();
+            });
+            
+            document.getElementById('addVehicleForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const vehicleData = {
+                    brand: document.getElementById('brand').value,
+                    license: document.getElementById('license').value,
+                    model: document.getElementById('model').value,
+                    code: document.getElementById('code').value,
+                    displacement: document.getElementById('displacement').value,
+                    type: document.getElementById('type').value,
+                    color: document.getElementById('color').value,
+                    batteryType: document.getElementById('batteryType').value
+                };
+                
+                api.addVehicle(vehicleData).then(response => {
+                    if (response.state === 2000) {
+                        showToast('车辆添加成功', 'success');
+                        closeModal();
+                        loadVehicleList();
+                    } else {
+                        showToast(response.message || '添加失败', 'error');
+                    }
+                }).catch(error => {
+                    showToast('网络错误', 'error');
+                    console.error('Add vehicle error:', error);
+                });
+            });
+        });
+        
+        function closeModal() {
+            document.getElementById('addVehicleModal').classList.remove('active');
+            document.getElementById('addVehicleForm').reset();
+        }
+        
+        function loadVehicleList() {
+            const keyword = document.getElementById('searchInput').value;
+            
+            api.getVehicleList(keyword).then(response => {
+                if (response.state === 2000) {
+                    const vehicles = response.data || [];
+                    renderVehicleTable(vehicles);
+                    updateStats(vehicles);
+                } else {
+                    if (response.state === 1002) {
+                        window.location.href = 'login.html';
+                    } else {
+                        showToast(response.message || '获取车辆列表失败', 'error');
+                    }
+                }
+            }).catch(error => {
+                showToast('网络错误', 'error');
+                console.error('Load vehicles error:', error);
+            });
+        }
+        
+        function renderVehicleTable(vehicles) {
+            const tbody = document.getElementById('vehicleTableBody');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (vehicles.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            
+            tbody.innerHTML = vehicles.map(vehicle => `
+                <tr>
+                    <td><span class="badge badge-blue">${vehicle.license || '-'}</span></td>
+                    <td>${vehicle.brand || '-'}</td>
+                    <td>${vehicle.model || '-'}</td>
+                    <td>${vehicle.color || '-'}</td>
+                    <td>${vehicle.displacement || '-'}</td>
+                    <td>${vehicle.batteryType ? '<span class="badge badge-green">' + vehicle.batteryType + '</span>' : '<span class="badge badge-gray">燃油</span>'}</td>
+                    <td>${vehicle.createTime || '-'}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline">详情</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        function updateStats(vehicles) {
+            document.getElementById('totalVehicles').textContent = vehicles.length;
+            
+            const brands = new Set(vehicles.map(v => v.brand).filter(Boolean));
+            document.getElementById('totalBrands').textContent = brands.size;
+            
+            const electricVehicles = vehicles.filter(v => v.batteryType).length;
+            document.getElementById('electricVehicles').textContent = electricVehicles;
+            
+            const colors = new Set(vehicles.map(v => v.color).filter(Boolean));
+            document.getElementById('totalColors').textContent = colors.size;
+        }
+    </script>
+</body>
+</html>

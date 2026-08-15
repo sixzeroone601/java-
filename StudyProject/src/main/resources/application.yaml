@@ -1,0 +1,55 @@
+spring:
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+    virtual-host: /
+    listener:
+      simple:
+        # 自动确认（ACK）
+        acknowledge-mode: auto
+        # 并发消费者数
+        concurrency: 1
+        # 最大并发消费者数
+        max-concurrency: 5
+        # 预取数量（每次取几条消息）
+        prefetch: 1
+    template:
+      # 消息发送超时时间
+      reply-timeout: 5000
+      # 交换机名称（如果发消息时没指定，用这个默认值）
+      exchange: ""
+  # MySQL 数据库配置
+  datasource:
+    url: jdbc:mysql://localhost:3306/study_project?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf-8
+    username: root
+    password: 2629128l
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  application:
+    name: StudyProject
+
+  # JPA 配置
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  # Redis 配置
+  redis:
+    host: localhost
+    port: 6379
+    # 如果 Redis 设置了密码，取消下面注释并填写
+    # password:
+    database: 0
+    timeout: 5000ms
+    lettuce:
+      pool:
+        max-active: 8
+        max-idle: 8
+        min-idle: 0
+        max-wait: -1ms
+
