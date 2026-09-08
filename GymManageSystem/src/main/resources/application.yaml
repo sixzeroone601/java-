@@ -1,0 +1,38 @@
+spring:
+  ai:
+    openai:
+      api-key: ${DEEPSEEK_API_KEY} # 从环境变量读取，避免明文泄露
+      base-url: https://api.deepseek.com
+      chat:
+        options:
+          model: deepseek-chat
+    # 重试策略：失败立即报错（默认会重试多次，key 错误时 SSE 连接会长时间挂起无响应）
+    retry:
+      max-attempts: 1
+      on-client-codes: false
+  application:
+    name: GymManageSystem
+  datasource:
+    # 数据库驱动（MySQL 8.x 使用 com.mysql.cj.jdbc.Driver）
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 数据库连接地址（替换成你的库名）
+    url: jdbc:mysql://localhost:3306/gym_manage_system?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    # 用户名
+    username: ${DB_USERNAME}
+    # 密码（从环境变量读取，真实值在 application-local.yaml 中）
+    password: ${DB_PASSWORD}
+
+# MyBatis配置
+mybatis:
+  # mapper.xml文件存放路径
+  mapper-locations: classpath:mapper/*.xml
+  # 实体类位置
+  type-aliases-package: com.example.gymmanagesystem.pojo
+  configuration:
+    # 开启sql日志打印
+    #    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    # 开启驼峰命名自动映射：user_name → userName
+    map-underscore-to-camel-case: true
+    # 关闭默认空值参数警告
+#    call-setters-on-nulls: true
+

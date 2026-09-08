@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM系统 - 用户管理</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <a href="/" class="sidebar-brand">
+                <i class="bi bi-people-fill"></i>
+                <span>CRM系统</span>
+            </a>
+        </div>
+        <div class="sidebar-nav">
+            <div class="nav-section-title">主菜单</div>
+            <a href="/" class="nav-item">
+                <i class="bi bi-grid-1x2-fill"></i>
+                <span>仪表板</span>
+            </a>
+            <a href="/users.html" class="nav-item active">
+                <i class="bi bi-person-badge-fill"></i>
+                <span>用户管理</span>
+            </a>
+            <a href="/customers.html" class="nav-item">
+                <i class="bi bi-building-fill"></i>
+                <span>客户管理</span>
+            </a>
+            <a href="/contacts.html" class="nav-item">
+                <i class="bi bi-person-lines-fill"></i>
+                <span>联系人管理</span>
+            </a>
+            <a href="/follow-ups.html" class="nav-item">
+                <i class="bi bi-calendar-check-fill"></i>
+                <span>跟进记录</span>
+            </a>
+            <a href="/tags.html" class="nav-item">
+                <i class="bi bi-tags-fill"></i>
+                <span>客户标签</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="content-header">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-outline-primary d-lg-none" onclick="crm.toggleSidebar()">
+                    <i class="bi bi-list"></i>
+                </button>
+                <h1 class="page-title">用户管理</h1>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="showCreateModal()">
+                    <i class="bi bi-plus-lg me-1"></i>新增用户
+                </button>
+            </div>
+        </header>
+
+        <div class="content-area">
+            <!-- Filter & Search -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="search-box">
+                                <i class="bi bi-search"></i>
+                                <input type="text" class="form-control" id="search-input" placeholder="搜索用户名或姓名...">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select" id="filter-role">
+                                <option value="">全部角色</option>
+                                <option value="admin">管理员</option>
+                                <option value="manager">经理</option>
+                                <option value="sales">销售</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select" id="filter-status">
+                                <option value="">全部状态</option>
+                                <option value="1">启用</option>
+                                <option value="0">禁用</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn btn-outline-primary w-100" onclick="loadUsers()">
+                                <i class="bi bi-arrow-repeat me-1"></i>刷新
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Table -->
+            <div class="table-container">
+                <div class="table-responsive">
+                    <table class="table" id="users-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>用户名</th>
+                                <th>真实姓名</th>
+                                <th>角色</th>
+                                <th>状态</th>
+                                <th>创建时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-list">
+                            <tr>
+                                <td colspan="7" class="text-center py-4">
+                                    <div class="loading-spinner">
+                                        <div class="spinner"></div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Create/Edit Modal -->
+    <div class="modal fade" id="user-modal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal-title">新增用户</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="user-form">
+                        <input type="hidden" id="user-id">
+                        <div class="mb-3">
+                            <label class="form-label">用户名 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="username" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">密码 <span class="text-danger" id="password-required">*</span></label>
+                            <input type="password" class="form-control" id="password">
+                            <small class="text-muted" id="password-hint"></small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">真实姓名</label>
+                            <input type="text" class="form-control" id="real-name">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">角色</label>
+                            <select class="form-select" id="role">
+                                <option value="sales">销售</option>
+                                <option value="manager">经理</option>
+                                <option value="admin">管理员</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">状态</label>
+                            <select class="form-select" id="status">
+                                <option value="1">启用</option>
+                                <option value="0">禁用</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="saveUser()">
+                        <i class="bi bi-check-lg me-1"></i>保存
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/common.js"></script>
+    <script>
+        let userModal;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            userModal = new bootstrap.Modal(document.getElementById('user-modal'));
+            loadUsers();
+
+            // Search on enter
+            document.getElementById('search-input').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') loadUsers();
+            });
+
+            // Filter change
+            document.getElementById('filter-role').addEventListener('change', loadUsers);
+            document.getElementById('filter-status').addEventListener('change', loadUsers);
+        });
+
+        // Load Users
+        async function loadUsers() {
+            const role = document.getElementById('filter-role').value;
+            const status = document.getElementById('filter-status').value;
+            const search = document.getElementById('search-input').value.trim();
+
+            let endpoint = '/users';
+            if (role) endpoint += `?role=${role}`;
+            else if (status) endpoint += `?status=${status}`;
+
+            try {
+                const users = await crm.apiRequest(endpoint);
+                let filtered = users;
+                if (search) {
+                    filtered = users.filter(u =>
+                        u.username.toLowerCase().includes(search.toLowerCase()) ||
+                        (u.realName && u.realName.toLowerCase().includes(search.toLowerCase()))
+                    );
+                }
+
+                const tbody = document.getElementById('users-list');
+                if (filtered.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7">${crm.getEmptyState('bi-person-x', '暂无用户', '还没有用户数据')}</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = filtered.map(user => `
+                    <tr class="fade-in">
+                        <td>${user.id}</td>
+                        <td><span class="fw-medium">${user.username}</span></td>
+                        <td>${user.realName || '-'}</td>
+                        <td><span class="badge ${crm.getRoleBadgeClass(user.role)}">${crm.getRoleText(user.role)}</span></td>
+                        <td>
+                            <span class="${user.status === 1 ? 'user-status-active' : 'user-status-inactive'}">
+                                <i class="bi ${user.status === 1 ? 'bi-check-circle-fill' : 'bi-x-circle-fill'} me-1"></i>
+                                ${crm.getUserStatusText(user.status)}
+                            </span>
+                        </td>
+                        <td>${crm.formatDateTime(user.createdAt)}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-sm btn-warning btn-icon" onclick="editUser(${user.id})" title="编辑">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="btn btn-sm btn-danger btn-icon" onclick="deleteUser(${user.id})" title="删除">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (error) {
+                document.getElementById('users-list').innerHTML = `<tr><td colspan="7" class="text-danger text-center">加载失败</td></tr>`;
+            }
+        }
+
+        // Show Create Modal
+        function showCreateModal() {
+            document.getElementById('modal-title').textContent = '新增用户';
+            document.getElementById('user-id').value = '';
+            document.getElementById('user-form').reset();
+            document.getElementById('password-required').style.display = 'inline';
+            document.getElementById('password').required = true;
+            document.getElementById('password-hint').textContent = '';
+            userModal.show();
+        }
+
+        // Edit User
+        async function editUser(id) {
+            try {
+                const user = await crm.apiRequest(`/users/${id}`);
+                document.getElementById('modal-title').textContent = '编辑用户';
+                document.getElementById('user-id').value = user.id;
+                document.getElementById('username').value = user.username;
+                document.getElementById('password').value = '';
+                document.getElementById('password').required = false;
+                document.getElementById('password-required').style.display = 'none';
+                document.getElementById('password-hint').textContent = '留空则不修改密码';
+                document.getElementById('real-name').value = user.realName || '';
+                document.getElementById('role').value = user.role;
+                document.getElementById('status').value = user.status;
+                userModal.show();
+            } catch (error) {
+                crm.showToast('获取用户信息失败', 'error');
+            }
+        }
+
+        // Save User
+        async function saveUser() {
+            const id = document.getElementById('user-id').value;
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const realName = document.getElementById('real-name').value.trim();
+            const role = document.getElementById('role').value;
+            const status = parseInt(document.getElementById('status').value);
+
+            if (!username) {
+                crm.showToast('用户名不能为空', 'error');
+                return;
+            }
+            if (!id && !password) {
+                crm.showToast('密码不能为空', 'error');
+                return;
+            }
+
+            const data = {
+                username,
+                password: password || null,
+                realName,
+                role,
+                status
+            };
+
+            try {
+                if (id) {
+                    await crm.apiRequest(`/users/${id}`, 'PUT', data);
+                    crm.showToast('用户更新成功');
+                } else {
+                    await crm.apiRequest('/users', 'POST', data);
+                    crm.showToast('用户创建成功');
+                }
+                userModal.hide();
+                loadUsers();
+            } catch (error) {
+                // Error already handled by apiRequest
+            }
+        }
+
+        // Delete User
+        async function deleteUser(id) {
+            if (!crm.confirmDelete('确定要删除该用户吗？')) return;
+            try {
+                await crm.apiRequest(`/users/${id}`, 'DELETE');
+                crm.showToast('用户删除成功');
+                loadUsers();
+            } catch (error) {
+                // Error already handled
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.gymmanagesystem.mapper.HuiyuanMapper">
+    <select id="getHuiyuanCount" resultType="Integer">
+        select count(*) from huiyuan
+    </select>
+
+    <select id="getAllHuiyuan" resultType="com.example.gymmanagesystem.pojo.Huiyuan">
+        select * from huiyuan
+    </select>
+
+    <insert id="addHuiyuan" parameterType="com.example.gymmanagesystem.pojo.Huiyuan">
+        insert into huiyuan(cardno, name, createTime, sex, year, phone, height, weight, buytime, shengyutime, hyimg, pass)
+        values (#{cardno}, #{name}, #{createTime}, #{sex}, #{year}, #{phone}, #{height}, #{weight}, #{buytime}, #{shengyutime}, #{hyimg}, #{pass})
+    </insert>
+
+    <delete id="deleteHuiyuanById" parameterType="Integer">
+        delete from huiyuan where id = #{id}
+    </delete>
+
+    <update id="updateHuiyuanById" parameterType="com.example.gymmanagesystem.pojo.Huiyuan">
+        update huiyuan
+        set cardno=#{cardno},
+            name=#{name},
+            createTime=#{createTime},
+            sex=#{sex},
+            year=#{year},
+            phone=#{phone},
+            height=#{height},
+            weight=#{weight},
+            buytime=#{buytime},
+            shengyutime=#{shengyutime},
+            hyimg=#{hyimg},
+            pass=#{pass}
+        where id = #{id}
+    </update>
+
+    <select id="login" resultType="com.example.gymmanagesystem.pojo.Huiyuan">
+        select * from huiyuan where cardno = #{cardno}
+    </select>
+</mapper>

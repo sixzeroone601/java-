@@ -1,0 +1,24 @@
+# 构建产物与依赖（镜像内会重新构建，无需带入）
+target/
+
+# 版本控制与 IDE
+.git/
+.gitignore
+.idea/
+*.iml
+
+# 文档与测试脚本（不需要进镜像）
+*.md
+api-tests.http
+api-test-run.ps1
+api-test-results.json
+
+# 部署相关文件本身无需进构建上下文的镜像层
+docker-compose.yml
+.env
+.env.example
+deploy.sh
+
+# 操作系统杂项
+.DS_Store
+Thumbs.db

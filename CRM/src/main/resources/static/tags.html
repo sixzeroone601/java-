@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM系统 - 客户标签</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <a href="/" class="sidebar-brand">
+                <i class="bi bi-people-fill"></i>
+                <span>CRM系统</span>
+            </a>
+        </div>
+        <div class="sidebar-nav">
+            <div class="nav-section-title">主菜单</div>
+            <a href="/" class="nav-item">
+                <i class="bi bi-grid-1x2-fill"></i>
+                <span>仪表板</span>
+            </a>
+            <a href="/users.html" class="nav-item">
+                <i class="bi bi-person-badge-fill"></i>
+                <span>用户管理</span>
+            </a>
+            <a href="/customers.html" class="nav-item">
+                <i class="bi bi-building-fill"></i>
+                <span>客户管理</span>
+            </a>
+            <a href="/contacts.html" class="nav-item">
+                <i class="bi bi-person-lines-fill"></i>
+                <span>联系人管理</span>
+            </a>
+            <a href="/follow-ups.html" class="nav-item">
+                <i class="bi bi-calendar-check-fill"></i>
+                <span>跟进记录</span>
+            </a>
+            <a href="/tags.html" class="nav-item active">
+                <i class="bi bi-tags-fill"></i>
+                <span>客户标签</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="content-header">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-outline-primary d-lg-none" onclick="crm.toggleSidebar()">
+                    <i class="bi bi-list"></i>
+                </button>
+                <h1 class="page-title">客户标签</h1>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="showCreateModal()">
+                    <i class="bi bi-plus-lg me-1"></i>新增标签
+                </button>
+            </div>
+        </header>
+
+        <div class="content-area">
+            <!-- Filter -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <select class="form-select" id="filter-customer">
+                                <option value="">全部客户</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="search-box">
+                                <i class="bi bi-search"></i>
+                                <input type="text" class="form-control" id="search-input" placeholder="搜索标签名称...">
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn btn-outline-primary w-100" onclick="loadTags()">
+                                <i class="bi bi-arrow-repeat me-1"></i>刷新
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tags Grid -->
+            <div class="row g-4" id="tags-list">
+                <div class="col-12 text-center py-4">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Create Modal -->
+    <div class="modal fade" id="tag-modal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">新增标签</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="tag-form">
+                        <div class="mb-3">
+                            <label class="form-label">关联客户 <span class="text-danger">*</span></label>
+                            <select class="form-select" id="customer-id" required>
+                                <option value="">请选择客户</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">标签名称 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="tag-name" required placeholder="如：VIP、急需、重点客户">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="saveTag()">
+                        <i class="bi bi-check-lg me-1"></i>保存
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/common.js"></script>
+    <script>
+        let tagModal;
+        let customers = [];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            tagModal = new bootstrap.Modal(document.getElementById('tag-modal'));
+            
+            // Load customers for dropdown
+            try {
+                customers = await crm.apiRequest('/customers');
+                const customerSelect = document.getElementById('customer-id');
+                const filterCustomer = document.getElementById('filter-customer');
+                customers.forEach(c => {
+                    customerSelect.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+                    filterCustomer.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+                });
+            } catch (e) {}
+
+            loadTags();
+
+            document.getElementById('search-input').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') loadTags();
+            });
+            document.getElementById('filter-customer').addEventListener('change', loadTags);
+        });
+
+        // Get Tag Style
+        function getTagStyle(tagName) {
+            const styles = {
+                'VIP': 'tag-vip',
+                '急需': 'tag-urgent',
+                '重点客户': 'tag-vip',
+                '高价值': 'tag-vip'
+            };
+            return styles[tagName] || 'tag-default';
+        }
+
+        // Load Tags
+        async function loadTags() {
+            const customerId = document.getElementById('filter-customer').value;
+            const search = document.getElementById('search-input').value.trim();
+
+            let endpoint = '/customer-tags';
+            if (customerId) endpoint += `?customerId=${customerId}`;
+
+            try {
+                const tags = await crm.apiRequest(endpoint);
+                let filtered = tags;
+                if (search) {
+                    filtered = tags.filter(t =>
+                        t.tagName.toLowerCase().includes(search.toLowerCase())
+                    );
+                }
+
+                const container = document.getElementById('tags-list');
+                if (filtered.length === 0) {
+                    container.innerHTML = `<div class="col-12">${crm.getEmptyState('bi-tag-x', '暂无标签', '还没有标签数据')}</div>`;
+                    return;
+                }
+
+                // Group by customer
+                const grouped = {};
+                filtered.forEach(t => {
+                    if (!grouped[t.customerId]) {
+                        grouped[t.customerId] = [];
+                    }
+                    grouped[t.customerId].push(t);
+                });
+
+                container.innerHTML = Object.entries(grouped).map(([customerId, tags]) => {
+                    const customer = customers.find(c => c.id === parseInt(customerId));
+                    return `
+                    <div class="col-md-6 col-lg-4 fade-in">
+                        <div class="card hover-scale">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <span class="fw-medium">${customer ? customer.name : '未知客户'}</span>
+                                <span class="badge ${crm.getStatusBadgeClass(customer ? customer.status : 1)}">${crm.getStatusText(customer ? customer.status : 1)}</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-flex flex-wrap gap-2">
+                                    ${tags.map(t => `
+                                        <span class="tag ${getTagStyle(t.tagName)}">
+                                            <i class="bi bi-tag-fill me-1"></i>${t.tagName}
+                                            <button class="btn btn-sm btn-link text-white p-0 ms-1" onclick="deleteTag(${t.id})" title="删除">
+                                                <i class="bi bi-x"></i>
+                                            </button>
+                                        </span>
+                                    `).join('')}
+                                </div>
+                                <div class="mt-3">
+                                    <button class="btn btn-sm btn-outline-primary" onclick="showCreateModalForCustomer(${customerId})">
+                                        <i class="bi bi-plus me-1"></i>添加标签
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `}).join('');
+            } catch (error) {
+                document.getElementById('tags-list').innerHTML = `<div class="col-12 text-danger text-center py-4">加载失败</div>`;
+            }
+        }
+
+        // Show Create Modal
+        function showCreateModal() {
+            document.getElementById('tag-form').reset();
+            tagModal.show();
+        }
+
+        // Show Create Modal for specific customer
+        function showCreateModalForCustomer(customerId) {
+            document.getElementById('customer-id').value = customerId;
+            document.getElementById('tag-name').value = '';
+            tagModal.show();
+        }
+
+        // Save Tag
+        async function saveTag() {
+            const customerId = parseInt(document.getElementById('customer-id').value);
+            const tagName = document.getElementById('tag-name').value.trim();
+
+            if (!customerId) {
+                crm.showToast('请选择关联客户', 'error');
+                return;
+            }
+            if (!tagName) {
+                crm.showToast('标签名称不能为空', 'error');
+                return;
+            }
+
+            const data = { customerId, tagName };
+
+            try {
+                await crm.apiRequest('/customer-tags', 'POST', data);
+                crm.showToast('标签创建成功');
+                tagModal.hide();
+                loadTags();
+            } catch (error) {}
+        }
+
+        // Delete Tag
+        async function deleteTag(id) {
+            if (!crm.confirmDelete('确定要删除该标签吗？')) return;
+            try {
+                await crm.apiRequest(`/customer-tags/${id}`, 'DELETE');
+                crm.showToast('标签删除成功');
+                loadTags();
+            } catch (error) {}
+        }
+    </script>
+</body>
+</html>
